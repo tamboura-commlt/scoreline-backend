@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scoreline – Analyse de matchs foot et basket</title>
+<style>
+:root{--bg:#f3f1ea;--surface:#fff;--ink:#14231c;--mute:#5b6b62;--line:#d9d6c9;--pitch:#1f6b4a;--pitch-ink:#fff;--amber:#e9a820;--warn:#8a3b12;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a15;--surface:#172620;--ink:#eaf1ec;--mute:#9db1a5;--line:#2a3d33;--pitch:#3fae7e;--pitch-ink:#08130d;--amber:#f0b83a;--warn:#f0a77a}}
+:root[data-theme="dark"]{--bg:#0f1a15;--surface:#172620;--ink:#eaf1ec;--mute:#9db1a5;--line:#2a3d33;--pitch:#3fae7e;--pitch-ink:#08130d;--amber:#f0b83a;--warn:#f0a77a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.5}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0}
+.wrap{max-width:880px;margin:0 auto;padding:20px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;padding:6px 0 28px}
+.logo{font-family:Georgia,serif;font-size:22px;font-weight:700}
+.logo i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--amber);margin-right:8px}
+.hero h1{font-size:clamp(32px,8vw,52px);max-width:14em}
+.hero p{max-width:34em;color:var(--mute);font-size:17px;margin:14px 0 22px}
+.btn{background:var(--pitch);color:var(--pitch-ink);border:0;border-radius:8px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.honest{border-left:4px solid var(--amber);background:var(--surface);padding:12px 16px;margin:26px 0;border-radius:0 8px 8px 0;font-size:15px}
+section{margin-top:44px}
+h2{font-size:28px;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 18px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);padding:9px 18px;border-radius:999px;font:inherit;cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--pitch);color:var(--pitch-ink);border-color:var(--pitch)}
+.match{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+.teams{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:17px}
+.league{color:var(--mute);font-size:13px;margin-bottom:6px}
+.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:12px 0 6px;font-size:13px;font-weight:700}
+.bar span{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;color:#fff}
+.bar .h{background:var(--pitch);color:var(--pitch-ink)}.bar .d{background:#8c978f}.bar .a{background:var(--amber);color:#2b1d00}
+.pick{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px}
+.pick b{font-size:15px}
+label.adj{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+input[type=range]{width:100%;accent-color:var(--pitch)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.plan{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column}
+.plan.best{border-color:var(--pitch);border-width:2px}
+.plan h3{font-size:22px}
+.price{font-size:34px;font-weight:700;margin:8px 0}
+.price small{font-size:14px;color:var(--mute);font-weight:400}
+.plan ul{padding-left:18px;margin:0 0 18px;flex:1;font-size:15px}
+.plan li{margin-bottom:6px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.open{display:flex}
+.box{background:var(--surface);border-radius:12px;padding:24px;max-width:420px;width:100%}
+.box p{color:var(--mute)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat b{display:block;font-size:24px;font-family:Georgia,serif}
+footer{margin-top:50px;color:var(--mute);font-size:13px}
+.sm{padding:7px 12px;font-size:13px;margin-top:10px}.sm[disabled]{opacity:.55;cursor:default}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px;flex-wrap:wrap}.acts{display:flex;gap:6px;align-items:center}.acts .btn{margin-top:0}.mute{color:var(--mute);font-size:14px}.tag{font-weight:700;font-size:14px}.tag.ok{color:var(--pitch)}.tag.ko{color:var(--warn)}</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><i></i>Scoreline</div><button class="btn alt" onclick="openPlan('Connexion')">Se connecter</button></header>
+
+<div class="hero">
+<h1>Des probabilités claires pour chaque match de foot et de basket.</h1>
+<p>Scoreline estime la probabilité de victoire de chaque équipe à partir de leur niveau, de l’avantage du terrain et de vos ajustements. Aucune promesse de gains, seulement des chiffres que vous pouvez vérifier.</p>
+<button class="btn" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Essayer l’analyse</button>
+</div>
+
+<div class="honest"><b>Sur le taux de réussite de 70 %.</b> Aucun outil ne peut garantir ce chiffre : le sport reste incertain, et les meilleurs modèles prédisent le vainqueur dans environ 60 à 70 % des cas selon la ligue, hors matchs nuls au football. Scoreline affichera donc son taux réel, mesuré match après match, plutôt qu’une promesse.</div>
+
+<section id="demo">
+<h2>Analyse des matchs</h2>
+<p class="sub">Vrais matchs à venir (Ligue 1 et NBA), données du 3 décembre 2026. Les probabilités viennent d’un fournisseur de données sportives, puis sont ajustées par la forme récente.</p>
+<div class="tabs"><button class="tab" id="m1" aria-pressed="true" onclick="setMode('scoreline')">Scoreline (forme)</button><button class="tab" id="m2" aria-pressed="false" onclick="setMode('provider')">Fournisseur seul</button></div>
+<div class="tabs">
+<button class="tab" id="tf" aria-pressed="true" onclick="setSport('foot')">Football</button>
+<button class="tab" id="tb" aria-pressed="false" onclick="setSport('basket')">Basket-ball</button>
+</div>
+<div id="list"></div>
+</section>
+
+<section>
+<h2>Suivi de performance</h2>
+<p class="sub">Enregistrez vos pronostics avant le match, puis marquez-les correct ou incorrect. Le taux réel se calcule seul. Les données restent dans votre navigateur.</p>
+<div class="stat">
+<div><b id="s1">0</b>pronostics enregistrés</div>
+<div><b id="s2">0</b>corrects</div>
+<div><b id="s3">–</b>taux réel</div>
+</div>
+<div id="plist" style="margin-top:14px"></div>
+</section>
+
+<section>
+<h2>Abonnements</h2>
+<p class="sub">Annulable à tout moment.</p>
+<div class="plans">
+<div class="plan"><h3>Gratuit</h3><div class="price">0 €</div><ul><li>3 analyses par jour</li><li>Football et basket</li><li>Suivi de performance public</li></ul><button class="btn alt" onclick="openPlan('Gratuit')">Commencer</button></div>
+<div class="plan best"><h3>Pro</h3><div class="price">9,99 € <small>/ mois</small></div><ul><li>Analyses illimitées</li><li>Ajustements blessures et forme</li><li>Alertes avant les matchs</li><li>Historique complet</li></ul><button class="btn" onclick="openPlan('Pro')">Choisir Pro</button></div>
+<div class="plan"><h3>Équipe</h3><div class="price">29 € <small>/ mois</small></div><ul><li>Tout Pro</li><li>5 comptes</li><li>Export des données</li></ul><button class="btn alt" onclick="openPlan('Équipe')">Choisir Équipe</button></div>
+</div>
+</section>
+
+<footer>Outil d’analyse à but informatif. Il ne constitue pas un conseil de paris. Les paris comportent des risques : jouez de manière responsable.</footer>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box">
+<h3 id="mt">Abonnement</h3>
+<p id="mp">Le paiement n’est pas encore connecté. Créez un lien de paiement Stripe, puis collez-le dans la variable PAY_LINK de la page : les boutons Pro et Équipe l’ouvriront.</p>
+<button class="btn" onclick="document.getElementById('modal').classList.remove('open')">Fermer</button>
+</div></div>
+
+<script>
+
+var SNAP="3 décembre 2026";
+var DATA={
+foot:{res:[["OLM","MAN",2,3],["STB","PAR",1,0],["ANG","RCL",2,5],["HAC","RCS",1,3],["MAN","LIL",2,1],["NIC","EST",4,1],["PSG","FCL",2,0],["AUX","OLM",0,2],["TFC","REN",3,2],["OL","ASM",1,3]],
+ names:{OLM:"Marseille",MAN:"Le Mans",STB:"Brest",PAR:"Paris FC",ANG:"Angers",RCL:"Lens",HAC:"Le Havre",RCS:"Strasbourg",LIL:"Lille",NIC:"Nice",EST:"Troyes",PSG:"PSG",FCL:"Lorient",AUX:"Auxerre",TFC:"Toulouse",REN:"Rennes",OL:"Lyon",ASM:"Monaco"},
+ g:[["TFC","PSG","2026-12-04T19:45:00Z",15.8,18.5,65.7],["LIL","AUX","2026-12-05T16:15:00Z",62.9,22.1,15],["RCL","HAC","2026-12-05T19:45:00Z",72.4,16,11.6],["ASM","ANG","2026-12-05T19:45:00Z",77.1,14.2,8.7],["PAR","MAN","2026-12-05T19:45:00Z",65.5,19.6,14.9],["RCS","FCL","2026-12-05T19:45:00Z",46.2,27.6,26.2],["EST","OL","2026-12-06T14:00:00Z",24.4,26,49.6],["REN","STB","2026-12-06T16:15:00Z",46.8,25.5,27.7],["OLM","NIC","2026-12-06T19:45:00Z",48.7,24.2,27.1],["AUX","TFC","2026-12-11T19:45:00Z",26.3,26.2,47.5]]},
+basket:{res:[["SAC","NOP",105,113],["CLE","IND",107,124],["PHI","MEM",103,97],["MIA","ATL",105,100],["CHI","NYK",123,117],["HOU","TOR",119,114],["PHX","LAC",94,104],["GSW","UTA",110,114],["POR","MIN",104,113],["PHI","DEN",119,103],["DET","MEM",97,89],["BOS","CHA",105,99],["ATL","IND",119,127],["MIL","NYK",114,103],["DAL","ORL",96,104],["SAS","TOR",120,109],["NOP","LAL",123,129],["OKC","BKN",111,119],["PHX","SAC",116,101],["LAC","MIN",122,124]],
+ names:{SAC:"Kings",NOP:"Pelicans",CLE:"Cavaliers",IND:"Pacers",PHI:"76ers",MEM:"Grizzlies",MIA:"Heat",ATL:"Hawks",CHI:"Bulls",NYK:"Knicks",HOU:"Rockets",TOR:"Raptors",PHX:"Suns",LAC:"Clippers",GSW:"Warriors",UTA:"Jazz",POR:"Trail Blazers",MIN:"Timberwolves",DEN:"Nuggets",DET:"Pistons",BOS:"Celtics",CHA:"Hornets",MIL:"Bucks",DAL:"Mavericks",ORL:"Magic",SAS:"Spurs",LAL:"Lakers",OKC:"Thunder",BKN:"Nets",WAS:"Wizards"},
+ g:[["MIA","WAS","2026-12-04T00:30:00Z",80.4,0,19.6],["CHI","CLE","2026-12-04T01:00:00Z",40.5,0,59.5],["POR","UTA","2026-12-04T03:00:00Z",78.1,0,21.9],["ATL","PHI","2026-12-05T00:00:00Z",46,0,54],["DAL","SAS","2026-12-05T02:30:00Z",25.8,0,74.2],["DET","BOS","2026-12-06T00:30:00Z",43.4,0,56.6],["POR","MEM","2026-12-06T03:00:00Z",64.7,0,35.3],["HOU","PHX","2026-12-06T20:30:00Z",null,0,null],["UTA","MIL","2026-12-06T22:00:00Z",null,0,null],["NYK","WAS","2026-12-06T23:00:00Z",null,0,null],["CLE","ORL","2026-12-06T23:00:00Z",null,0,null],["OKC","LAL","2026-12-07T00:00:00Z",null,0,null]]}};
+var PAY_LINK="";
+var sport="foot",adj={},picks=[],mode="scoreline";
+try{picks=JSON.parse(localStorage.getItem("sl_picks")||"[]")}catch(e){picks=[]}
+function savePicks(){try{localStorage.setItem("sl_picks",JSON.stringify(picks))}catch(e){}}
+function form(){var f={},n={};DATA[sport].res.forEach(function(r){var d=r[2]-r[3];f[r[0]]=(f[r[0]]||0)+d;f[r[1]]=(f[r[1]]||0)-d;n[r[0]]=(n[r[0]]||0)+1;n[r[1]]=(n[r[1]]||0)+1});for(var t in f)f[t]/=n[t];return f}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function calc(g,m,a,f){
+ var foot=sport==="foot",hasP=g[3]!==null;
+ var two=hasP?g[3]/(g[3]+g[5]):0.58;
+ var l=Math.log(two/(1-two));
+ if(m==="scoreline"||!hasP){l+=(foot?0.12:0.035)*((f[g[0]]||0)-(f[g[1]]||0))}
+ l+=a/200;
+ var p=1/(1+Math.exp(-l));
+ var d=foot?(hasP?g[4]/100:0.25):0;
+ return {h:p*(1-d),d:d,a:(1-p)*(1-d),base:hasP};
+}
+function label(g,r){var b=Math.max(r.h,r.d,r.a);return b===r.h?DATA[sport].names[g[0]]:(b===r.a?DATA[sport].names[g[1]]:"Match nul")}
+function render(){
+ var f=form(),D=DATA[sport],out="";
+ D.g.forEach(function(g,i){
+  var k=sport+i,a=adj[k]||0,r=calc(g,mode,a,f);
+  var H=Math.round(r.h*100),X=Math.round(r.d*100),A=100-H-X,best=Math.max(r.h,r.d,r.a);
+  var dt=new Date(g[2]).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  var saved=picks.some(function(p){return p.id===k});
+  out+='<div class="match"><div class="league">'+esc(dt)+(r.base?'':' · pas de probabilité du fournisseur, estimation sur la forme')+'</div>'
+  +'<div class="teams"><span>'+esc(D.names[g[0]])+'</span><span>'+esc(D.names[g[1]])+'</span></div>'
+  +'<div class="bar" role="img" aria-label="Probabilités"><span class="h" style="flex:'+H+'">'+H+' %</span>'
+  +(X?'<span class="d" style="flex:'+X+'">'+X+' %</span>':'')+'<span class="a" style="flex:'+A+'">'+A+' %</span></div>'
+  +'<div class="pick"><span>Le plus probable : <b>'+esc(label(g,r))+'</b></span><span>'+Math.round(best*100)+' %</span></div>'
+  +'<label class="adj">Ajustement manuel : '+(a>0?'+':'')+a+'<input type="range" min="-150" max="150" step="10" value="'+a+'" oninput="setAdj(\''+k+'\',this.value,'+i+')"></label>'
+  +'<button class="btn alt sm" '+(saved?'disabled':'')+' onclick="savePick(\''+k+'\','+i+')">'+(saved?'Pronostic enregistré':'Enregistrer ce pronostic')+'</button></div>';
+ });
+ document.getElementById("list").innerHTML=out;renderPicks();
+}
+function setAdj(k,v,i){adj[k]=parseInt(v,10);render();var el=document.querySelectorAll('input[type=range]')[i];if(el)el.focus();}
+function setSport(s){sport=s;document.getElementById("tf").setAttribute("aria-pressed",s==="foot");document.getElementById("tb").setAttribute("aria-pressed",s==="basket");render();}
+function setMode(m){mode=m;document.getElementById("m1").setAttribute("aria-pressed",m==="scoreline");document.getElementById("m2").setAttribute("aria-pressed",m==="provider");render();}
+function savePick(k,i){var g=DATA[sport].g[i],r=calc(g,mode,adj[k]||0,form());
+ picks.push({id:k,match:DATA[sport].names[g[0]]+" - "+DATA[sport].names[g[1]],pick:label(g,r),conf:Math.round(Math.max(r.h,r.d,r.a)*100),res:null});savePicks();render();}
+function mark(i,v){picks[i].res=v;savePicks();renderPicks();}
+function delPick(i){picks.splice(i,1);savePicks();render();}
+function renderPicks(){
+ var ok=picks.filter(function(p){return p.res==="ok"}).length,ko=picks.filter(function(p){return p.res==="ko"}).length,t=ok+ko;
+ document.getElementById("s1").textContent=picks.length;document.getElementById("s2").textContent=ok;
+ document.getElementById("s3").textContent=t?Math.round(ok/t*100)+" %":"–";
+ var h="";picks.forEach(function(p,i){
+  h+='<div class="row"><div><b>'+esc(p.pick)+'</b> <span class="mute">('+p.conf+' %)</span><br><span class="mute">'+esc(p.match)+'</span></div><div class="acts">'
+  +(p.res?'<span class="tag '+p.res+'">'+(p.res==="ok"?"Correct":"Incorrect")+'</span>':'<button class="btn alt sm" onclick="mark('+i+',\'ok\')">Correct</button><button class="btn alt sm" onclick="mark('+i+',\'ko\')">Incorrect</button>')
+  +'<button class="btn alt sm" aria-label="Supprimer" onclick="delPick('+i+')">×</button></div></div>';});
+ document.getElementById("plist").innerHTML=h||'<p class="sub">Aucun pronostic enregistré. Choisissez un match ci-dessus.</p>';
+}
+function openPlan(n){
+ if(PAY_LINK&&n!=="Connexion"&&n!=="Gratuit"){window.open(PAY_LINK,"_blank","noopener");return}
+ document.getElementById("mt").textContent=n==="Connexion"?"Connexion":"Formule "+n;document.getElementById("modal").classList.add("open");}
+render();
+</script>
+</body>
+</html>
